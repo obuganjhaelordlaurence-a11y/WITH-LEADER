@@ -1,31 +1,72 @@
+import java.sql.*;
+import java.util.ArrayList;
 import java.util.List;
 
-public class Main {
+public class Repository {
 
-    public static void main(String[] args) {
+    private static final String URL = "jdbc:sqlite:students.db";
 
-        Repository repo = new Repository();
+    private Connection connect() throws SQLException {
+        return DriverManager.getConnection(URL);
+    }
 
-        repo.createTable();
+    public void createTable() {
+        String sql = """
+                CREATE TABLE IF NOT EXISTS students (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    first_name TEXT NOT NULL,
+                    age INTEGER NOT NULL
+                );
+                """;
 
-        // Insert 10 students
-        repo.save(new Student("Juan", 18));
-        repo.save(new Student("Maria", 19));
-        repo.save(new Student("Jose", 20));
-        repo.save(new Student("Ana", 21));
-        repo.save(new Student("Mark", 22));
-        repo.save(new Student("Liza", 18));
-        repo.save(new Student("Paolo", 19));
-        repo.save(new Student("Ella", 20));
-        repo.save(new Student("Ryan", 21));
-        repo.save(new Student("Kate", 22));
+        try (Connection conn = connect();
+             Statement stmt = conn.createStatement()) {
 
-        // SELECT ALL
-        List<Student> students = repo.findAll();
+            stmt.execute(sql);
 
-        System.out.println("MASTER LIST:");
-        for (Student s : students) {
-            System.out.println(s);
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+    }
+
+    public void save(Student student) {
+        String sql = "INSERT INTO students(first_name, age) VALUES(?,?)";
+
+        try (Connection conn = connect();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, student.getFirstName());
+            pstmt.setInt(2, student.getAge());
+            pstmt.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // SELECT ALL QUERY
+    public List<Student> findAll() {
+
+        List<Student> students = new ArrayList<>();
+        String sql = "SELECT * FROM students";
+
+        try (Connection conn = connect();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                Student s = new Student(
+                        rs.getInt("id"),
+                        rs.getString("first_name"),
+                        rs.getInt("age")
+                );
+                students.add(s);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return students;
     }
 }
