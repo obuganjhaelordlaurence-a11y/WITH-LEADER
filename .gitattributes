@@ -1,0 +1,31 @@
+import java.util.List;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Repository repo = new Repository();
+
+        repo.createTable();
+
+        // Insert 10 students
+        repo.save(new Student("Juan", 18));
+        repo.save(new Student("Maria", 19));
+        repo.save(new Student("Jose", 20));
+        repo.save(new Student("Ana", 21));
+        repo.save(new Student("Mark", 22));
+        repo.save(new Student("Liza", 18));
+        repo.save(new Student("Paolo", 19));
+        repo.save(new Student("Ella", 20));
+        repo.save(new Student("Ryan", 21));
+        repo.save(new Student("Kate", 22));
+
+        // SELECT ALL
+        List<Student> students = repo.findAll();
+
+        System.out.println("MASTER LIST:");
+        for (Student s : students) {
+            System.out.println(s);
+        }
+    }
+}
